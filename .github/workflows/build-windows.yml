@@ -1,0 +1,45 @@
+name: build-windows
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 安装依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: 准备打印引擎（可选，失败不影响构建）
+        continue-on-error: true
+        run: |
+          choco install sumatrapdf.install -y --no-progress
+          copy "C:\Program Files\SumatraPDF\SumatraPDF.exe" engine\SumatraPDF.exe
+
+      - name: 跑自测
+        run: python -m unittest test_startup test_preflight test_printer_enhanced test_price_matrix
+
+      - name: 打包 exe
+        run: pyinstaller DropPrint.spec --noconfirm
+
+      - name: 整理产物
+        run: |
+          mkdir release
+          copy "dist\小韩快捷打印.exe" release\
+          if (Test-Path engine\SumatraPDF.exe) { New-Item -ItemType Directory release\engine -Force | Out-Null; copy engine\SumatraPDF.exe release\engine\ }
+          copy README.md release\
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: XiaohanQuickPrint-windows
+          path: release/

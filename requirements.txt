@@ -1,0 +1,9 @@
+# 运行依赖
+PyMuPDF==1.26.7
+pypdf>=4.0
+tkinterdnd2>=0.4.2
+Pillow>=10
+pystray==0.19.5
+
+# 打包成 exe 用（只构建时需要）
+pyinstaller>=6.3
