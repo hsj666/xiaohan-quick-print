@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# PyInstaller 构建产物
+build/
+build_*/
+dist/
+dist_*/
+*.manifest
+
+# 第三方打印引擎（体积大、有独立许可证，请自行下载，见 README）
+engine/*.exe
+engine/SumatraPDF.exe
+
+# 运行时生成的东西（配置、打印记录、调试输出）
+config.json
+*.log
+_wm_*
+*.tmp
+
+# 系统 / 编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
