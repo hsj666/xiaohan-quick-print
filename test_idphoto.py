@@ -40,6 +40,11 @@ class BackgroundTests(unittest.TestCase):
 
 
 class LayoutTests(unittest.TestCase):
+    def test_default_counts_for_common_id_photo_sizes(self):
+        self.assertEqual(photo.default_count("一寸"), 9)
+        self.assertEqual(photo.default_count("二寸"), 4)
+        self.assertEqual(photo.default_count("身份证"), 0)
+
     def test_auto_rotate_only_when_more_fit(self):
         paper, size = photo.PAPER_SIZES["6寸"], photo.PHOTO_SIZES["一寸"]
         upright = photo.plan_layout(paper, size, 5, 2, auto_rotate=False)

@@ -27,11 +27,17 @@ PAPER_SIZES = {
     "A4": (210, 297),
     "A5": (148, 210),
 }
+DEFAULT_COUNTS = {"一寸": 9, "二寸": 4}
 
 DPI = 300
 MM_PER_INCH = 25.4
 PT_PER_MM = 72 / MM_PER_INCH
 MARK_WIDTH = 0.12
+
+
+def default_count(photo_name):
+    """返回常用证件照规格的默认张数，其他规格使用自动铺满。"""
+    return DEFAULT_COUNTS.get(photo_name, 0)
 
 
 @dataclass(frozen=True)

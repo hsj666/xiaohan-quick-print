@@ -57,14 +57,15 @@ class PhotoWindowTests(unittest.TestCase):
 
     def test_export_preview_actual_size_and_original_preservation(self):
         d = self.dialog
-        self.assertEqual(d.layout.count, 12)
+        self.assertEqual(d.count_var.get(), "9")
+        self.assertEqual(d.layout.count, 9)
         path = self.tmp / "排版.pdf"
         with patch.object(ui_idphoto.filedialog, "asksaveasfilename", return_value=str(path)):
             self.assertTrue(d.export("pdf"))
         with pymupdf.open(path) as pdf:
             self.assertEqual(pdf.page_count, 1)
             self.assertAlmostEqual(pdf[0].rect.width * 25.4 / 72, 101.6, places=3)
-            self.assertEqual(len(pdf[0].get_image_info()), 12)
+            self.assertEqual(len(pdf[0].get_image_info()), 9)
         path = self.tmp / "排版.jpg"
         with patch.object(ui_idphoto.filedialog, "asksaveasfilename", return_value=str(path)):
             self.assertTrue(d.export("jpg"))
@@ -77,6 +78,20 @@ class PhotoWindowTests(unittest.TestCase):
             self.assertFalse(d.export("jpg"))
             error.assert_called_once()
         self.assertEqual(self.source.read_bytes(), source)
+
+    def test_photo_size_selection_applies_default_counts(self):
+        d = self.dialog
+        d.photo_combo.set("二寸")
+        d.photo_combo.event_generate("<<ComboboxSelected>>")
+        wait_until(self.root, lambda: d.count_var.get() == "4" and d.layout.count == 4)
+        self.assertEqual(d.count_var.get(), "4")
+        self.assertEqual(d.layout.count, 4)
+        d.photo_combo.set("一寸")
+        d.photo_combo.event_generate("<<ComboboxSelected>>")
+        wait_until(self.root, lambda: d.count_var.get() == "9" and d.layout.count == 9)
+        self.assertEqual(d.count_var.get(), "9")
+        self.assertEqual(d.layout.count, 9)
+        self.assertFalse(self.errors, self.errors)
 
     def test_change_background_then_export_and_print_snapshot(self):
         d = self.dialog
@@ -115,7 +130,7 @@ class PhotoWindowTests(unittest.TestCase):
             self.assertEqual(d.cropped.tobytes(), original.tobytes())
             for path in (pdf, dialog.batch.items[0][1]):
                 with pymupdf.open(path) as doc:
-                    self.assertEqual(len(doc[0].get_image_info()), 12)
+                    self.assertEqual(len(doc[0].get_image_info()), 9)
                     picture = pymupdf.Pixmap(doc, doc[0].get_images()[0][0])
                     self.assertEqual(picture.pixel(5, 5), (217, 0, 27))
             dialog.cancel()

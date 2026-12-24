@@ -95,18 +95,22 @@ class IdPhotoWindow:
         self.photo_w, self.photo_h = tk.StringVar(value="25"), tk.StringVar(value="35")
         self.paper_w, self.paper_h = tk.StringVar(value="101.6"), tk.StringVar(value="152.4")
         self.margin_var, self.gap_var = tk.StringVar(value="3"), tk.StringVar(value="2")
-        self.count_var = tk.StringVar(value="0")
+        self.count_var = tk.StringVar(value=str(idphoto.default_count(self.photo_var.get())))
         self.zoom_var = tk.DoubleVar(value=1)
         self.x_var, self.y_var = tk.DoubleVar(value=0.5), tk.DoubleVar(value=0.5)
         self.auto_var, self.marks_var = tk.BooleanVar(value=True), tk.BooleanVar(value=True)
-        self._size_controls(controls, "照片尺寸", self.photo_var, idphoto.PHOTO_SIZES, self.photo_w, self.photo_h)
+        self.photo_combo = self._size_controls(
+            controls, "照片尺寸", self.photo_var, idphoto.PHOTO_SIZES, self.photo_w, self.photo_h,
+            on_change=self._photo_size_changed)
         self._size_controls(controls, "排版纸张", self.paper_var, idphoto.PAPER_SIZES, self.paper_w, self.paper_h)
         measurements = tk.Frame(controls, bg=BG)
         measurements.pack(fill="x", pady=(4, 0))
         self._spin(measurements, "页边距（mm）", self.margin_var, 0, 100)
         self._spin(measurements, "照片间距（mm）", self.gap_var, 0, 100)
         self._spin(measurements, "照片张数", self.count_var, 0, 10000)
-        tk.Label(controls, text="张数填 0 铺满整张纸。", bg=BG, fg=MUTED, font=font(9)).pack(anchor="w", pady=(2, 6))
+        tk.Label(controls, text="一寸默认 9 张，二寸默认 4 张。其他规格填 0 铺满整张纸。",
+                 bg=BG, fg=MUTED, font=font(9), wraplength=290, justify="left").pack(
+                     anchor="w", pady=(2, 6))
         for label, var in (("自动旋转排版以增加张数", self.auto_var), ("显示裁切标记", self.marks_var)):
             ttk.Checkbutton(controls, text=label, variable=var, command=self.schedule_preview).pack(anchor="w", pady=2)
         tk.Label(controls, text="裁切调整", bg=BG, fg=TEXT, font=font(11, "bold")).pack(anchor="w", pady=(14, 6))
@@ -198,7 +202,7 @@ class IdPhotoWindow:
             self.swatch.configure(bg=self.custom_color)
             self.set_background("自定义")
 
-    def _size_controls(self, parent, label, variable, choices, w_var, h_var):
+    def _size_controls(self, parent, label, variable, choices, w_var, h_var, on_change=None):
         tk.Label(parent, text=label, bg=BG, fg=TEXT, font=font(11, "bold")).pack(anchor="w", pady=(8, 5))
         combo = ttk.Combobox(parent, textvariable=variable, values=[*choices, "自定义"], state="readonly")
         combo.pack(fill="x")
@@ -217,10 +221,18 @@ class IdPhotoWindow:
                 h_var.set(f"{size[1]:g}")
             for entry in entries:
                 entry.configure(state="readonly" if size else "normal")
-            self.schedule_preview()
+            if on_change is not None:
+                on_change(variable.get())
+            else:
+                self.schedule_preview()
         combo.bind("<<ComboboxSelected>>", choose)
         for entry in entries:
             entry.configure(state="readonly")
+        return combo
+
+    def _photo_size_changed(self, photo_name):
+        self.count_var.set(str(idphoto.default_count(photo_name)))
+        self.schedule_preview()
 
     def _spin(self, parent, label, variable, first, last):
         row = tk.Frame(parent, bg=BG)
